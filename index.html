@@ -132,10 +132,16 @@ function draw(sec){
  // small timeline tick indicator
  ctx.fillStyle='#ffffff20';ctx.fillRect(40,695,1200,5);ctx.fillStyle='#f2a43b';ctx.fillRect(40,695,1200*(s/10),5);
 }
-function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t=(t+dt)%10;scrub.value=t}draw(t);timeLabel.textContent=t.toFixed(2)+' / 10.00';requestAnimationFrame(frame)}
+function showRenderError(err){
+ let panel=document.getElementById('render-error');
+ if(!panel){panel=document.createElement('div');panel.id='render-error';panel.style.cssText='position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;background:#080b16;color:#fff;font:600 16px system-ui;z-index:5';document.querySelector('.stage').appendChild(panel)}
+ panel.textContent='The animation could not render: '+(err&&err.message?err.message:String(err))+' — please reload after the fix.';
+}
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t=(t+dt)%10;scrub.value=t}try{draw(t);timeLabel.textContent=t.toFixed(2)+' / 10.00'}catch(err){playing=false;playBtn.textContent='▶ Play';showRenderError(err);return}requestAnimationFrame(frame)}
 playBtn.addEventListener('click',()=>{playing=!playing;playBtn.textContent=playing?'❚❚ Pause':'▶ Play';last=performance.now()});
 restartBtn.addEventListener('click',()=>{t=0;scrub.value=0;playing=true;playBtn.textContent='❚❚ Pause';last=performance.now()});
 scrub.addEventListener('input',()=>{t=Number(scrub.value);draw(t);timeLabel.textContent=t.toFixed(2)+' / 10.00'});
+try{draw(0)}catch(err){showRenderError(err)}
 requestAnimationFrame(frame);
 })();
 </script>
