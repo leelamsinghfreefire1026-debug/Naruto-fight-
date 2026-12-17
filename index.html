@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naruto vs Itachi — 2D Anime Duel</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f5ff;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(100%,1100px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:clamp(20px,4vw,30px);margin:0;letter-spacing:.04em}.sub{color:#aab2d0;font-size:13px;margin-top:4px}
+.stage{position:relative;overflow:hidden;border:1px solid #303954;border-radius:16px;background:#10172a;box-shadow:0 18px 60px #0009;aspect-ratio:16/9}
+canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;inset:14px 16px auto;display:flex;justify-content:space-between;pointer-events:none;font-weight:800;letter-spacing:.1em;text-shadow:0 2px 8px #000}.hud span:last-child{text-align:right}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.controls button{border:1px solid #596789;background:#1b2742;color:white;padding:10px 16px;border-radius:10px;font-weight:700}.controls button:hover{background:#2a3b62}.controls input{flex:1;min-width:140px;accent-color:#f0a83c}.time{font-variant-numeric:tabular-nums;color:#cbd3ed;min-width:88px;text-align:right}.hint{color:#9ca8c8;font-size:12px;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><h1>NARUTO <span style="color:#f1a33a">VS</span> ITACHI</h1><div class="sub">2D anime-inspired duel • 10-second cinematic scene</div></div><div class="sub">Fan animation concept</div></header>
+<section class="stage"><canvas id="scene" width="1280" height="720" aria-label="Animated Naruto versus Itachi scene"></canvas><div class="hud"><span>NARUTO</span><span>ITACHI</span></div></section>
+<div class="controls"><button id="play">❚❚ Pause</button><button id="restart">↻ Restart</button><input id="scrub" type="range" min="0" max="10" step=".01" value="0" aria-label="Timeline"><div class="time" id="time">0.00 / 10.00</div></div>
+<p class="hint">The scene loops every 10 seconds. Use the timeline to scrub through the action. This version draws its own 2D character-inspired artwork with canvas, so it needs no external image files. Open index.html in a modern browser.</p>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('scene'),ctx=c.getContext('2d'),playBtn=document.getElementById('play'),restartBtn=document.getElementById('restart'),scrub=document.getElementById('scrub'),timeLabel=document.getElementById('time');
+let playing=true, t=0, last=performance.now();
+const W=1280,H=720;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+function glow(x,y,r,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function line(x1,y1,x2,y2,color,w=3){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function background(s){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101a36');g.addColorStop(.58,'#26304a');g.addColorStop(1,'#111725');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ glow(640,205,230,'#d5e3ff24');ctx.fillStyle='#dce6ff';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(980,145,62,0,7);ctx.fill();ctx.globalAlpha=1;
+ // distant mountains and ruined silhouettes
+ ctx.fillStyle='#151d32';ctx.beginPath();ctx.moveTo(0,470);for(let x=0;x<=W;x+=100)ctx.lineTo(x,390+Math.sin(x*.013)*55);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#0c1425';for(let i=0;i<11;i++){let x=i*135-20;ctx.fillRect(x,430,24,160);ctx.beginPath();ctx.moveTo(x-18,430);ctx.lineTo(x+12,385+(i%3)*14);ctx.lineTo(x+42,430);ctx.fill()}
+ // ground
+ let gg=ctx.createLinearGradient(0,520,0,720);gg.addColorStop(0,'#30394a');gg.addColorStop(1,'#101521');ctx.fillStyle=gg;ctx.fillRect(0,520,W,200);
+ for(let i=0;i<70;i++){let x=(i*197)%W,y=535+(i*53)%180;ctx.globalAlpha=.12;ctx.fillStyle='#d9e1f2';ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ // atmospheric streaks
+ for(let i=0;i<12;i++){let x=(i*173+s*22)%W;line(x,250+(i%4)*58,x+80,230+(i%4)*58,'#9eb8e91a',2)}
+}
+function drawNaruto(x,y,scale,pose,energy){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // shadow
+ glow(0,0,95,'#f48a2920');
+ // legs
+ line(-15,-88,-34,-18,'#20283c',25);line(20,-88,42,-18,'#20283c',25);
+ line(-34,-18,-54,-8,'#f0a23b',18);line(42,-18,58,-8,'#f0a23b',18);
+ // jacket body
+ ctx.fillStyle='#e87925';ctx.beginPath();ctx.moveTo(-42,-190);ctx.quadraticCurveTo(0,-210,42,-190);ctx.lineTo(48,-82);ctx.quadraticCurveTo(0,-62,-48,-82);ctx.fill();
+ ctx.fillStyle='#25314a';ctx.fillRect(-43,-139,86,16);ctx.fillStyle='#f4c08b';ctx.fillRect(-11,-180,22,35);
+ // arms
+ line(-37,-174,-70,-122,'#e87925',24);line(37,-174,70,-133,'#e87925',24);
+ // head/neck
+ ctx.fillStyle='#f0bd91';ctx.fillRect(-12,-222,24,36);ctx.beginPath();ctx.ellipse(0,-245,42,48,0,0,7);ctx.fill();
+ // hair spikes
+ ctx.fillStyle='#f2a51e';ctx.beginPath();ctx.moveTo(-38,-257);ctx.lineTo(-62,-286);ctx.lineTo(-31,-278);ctx.lineTo(-38,-314);ctx.lineTo(-9,-282);ctx.lineTo(7,-322);ctx.lineTo(17,-280);ctx.lineTo(48,-302);ctx.lineTo(35,-266);ctx.lineTo(46,-249);ctx.lineTo(-42,-238);ctx.fill();
+ // headband
+ ctx.fillStyle='#34445d';ctx.fillRect(-42,-263,84,13);ctx.fillStyle='#aab7c9';ctx.fillRect(-13,-263,26,13);ctx.strokeStyle='#59677b';ctx.strokeRect(-13,-263,26,13);
+ // face details
+ line(-22,-242,-9,-239,'#333344',3);line(10,-239,23,-242,'#333344',3);line(-7,-220,8,-220,'#9a5548',2);
+ // chakra orb
+ if(energy>0){glow(74,-136,70,'#55aaff88');glow(74,-136,34,'#b9edffcc');ctx.fillStyle='#b7f1ff';ctx.beginPath();ctx.arc(74,-136,22+Math.sin(s*18)*3,0,7);ctx.fill();for(let i=0;i<8;i++){let a=i*Math.PI/4+s*3;line(74+Math.cos(a)*29,-136+Math.sin(a)*29,74+Math.cos(a)*45,-136+Math.sin(a)*45,'#77caff',3)}}
+ ctx.restore();
+}
+function drawItachi(x,y,scale,pose,energy){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ glow(0,-140,120,'#d9284020');
+ // cloak
+ ctx.fillStyle='#171b2b';ctx.beginPath();ctx.moveTo(-48,-195);ctx.lineTo(48,-195);ctx.lineTo(67,-78);ctx.quadraticCurveTo(0,-58,-67,-78);ctx.fill();
+ // red cloud motifs
+ ctx.strokeStyle='#d94a50';ctx.lineWidth=5;ctx.beginPath();ctx.arc(-25,-132,15,.2,5.4);ctx.stroke();ctx.beginPath();ctx.arc(27,-105,13,.2,5.4);ctx.stroke();
+ // legs
+ line(-20,-80,-34,-12,'#171b2b',25);line(20,-80,35,-12,'#171b2b',25);
+ // sleeves
+ line(-40,-177,-73,-123,'#171b2b',28);line(40,-177,68,-132,'#171b2b',28);
+ // face
+ ctx.fillStyle='#e6b997';ctx.fillRect(-12,-220,24,30);ctx.beginPath();ctx.ellipse(0,-247,40,49,0,0,7);ctx.fill();
+ // dark hair
+ ctx.fillStyle='#171824';ctx.beginPath();ctx.moveTo(-39,-259);ctx.lineTo(-49,-297);ctx.lineTo(-25,-280);ctx.lineTo(-12,-316);ctx.lineTo(2,-282);ctx.lineTo(28,-305);ctx.lineTo(31,-277);ctx.lineTo(48,-290);ctx.lineTo(39,-250);ctx.lineTo(42,-218);ctx.lineTo(20,-231);ctx.lineTo(-22,-228);ctx.lineTo(-43,-215);ctx.fill();
+ // headband and eyes
+ ctx.fillStyle='#33384b';ctx.fillRect(-39,-264,78,11);ctx.fillStyle='#b7bdc9';ctx.fillRect(-12,-264,24,11);
+ line(-23,-244,-8,-241,'#7b2835',3);line(9,-241,24,-244,'#7b2835',3);
+ if(energy>0){glow(0,-245,45,'#e3263b55');ctx.fillStyle='#c92b43';ctx.beginPath();ctx.arc(-15,-243,5,0,7);ctx.arc(15,-243,5,0,7);ctx.fill()}
+ // crows
+ if(pose>0){for(let i=0;i<5;i++){let bx=-85+i*40+Math.sin(s*5+i)*10,by=-205+Math.cos(s*4+i)*22;line(bx-9,by,bx,by-8,'#090d18',4);line(bx,by-8,bx+10,by,'#090d18',4)}}
+ ctx.restore();
+}
+function slash(x,y,a,len,color,w=5){ctx.save();ctx.translate(x,y);ctx.rotate(a);glow(0,0,len,color+'55');line(-len/2,0,len/2,0,color,w);ctx.restore()}
+function draw(sec){
+ let s=sec%10;ctx.clearRect(0,0,W,H);background(s);
+ // timeline beats
+ let approach=ease(s/1.5), clash= s>2&&s<4.3?Math.sin((s-2)/2.3*Math.PI):0;
+ let dash=s>1.1&&s<2.3?ease((s-1.1)/1.2):0;
+ let narX=330+dash*225, itaX=950-dash*225;
+ if(s>4.3&&s<6.2){narX=555;itaX=725}
+ if(s>=6.2){narX=360+ease((s-6.2)/1.5)*50;itaX=920-ease((s-6.2)/1.5)*50}
+ // aura under characters
+ if(s>6.2){glow(narX,500,190,'#269bff22');glow(itaX,500,190,'#d6274322')}
+ drawNaruto(narX,565,1.05,0,s>6.2?1:0);
+ drawItachi(itaX,565,1.05,s>2?1:0,s>6.2?1:0);
+ // action beats
+ if(s>1.1&&s<2.5){for(let i=0;i<8;i++)slash(330+i*38,470-i*17,-.35,40,'#ffb35c',3)}
+ if(s>=2&&s<4.3){
+  let p=(s-2)/2.3;for(let i=0;i<7;i++){let a=i*Math.PI*2/7+s*3;slash(640+Math.cos(a)*90,390+Math.sin(a)*70,a,75,'#f8f6e9',4)}
+  glow(640,405,120,'#fff2c755');
+ }
+ if(s>=4.3&&s<6.2){for(let i=0;i<12;i++){let a=i*Math.PI/6+s*2;slash(640,400,a,160,'#c6e7ff',3)}glow(640,400,150,'#8bc9ff55')}
+ if(s>=6.2){glow(490,420,150,'#42a9ff55');glow(790,420,150,'#e52b4b55');for(let i=0;i<10;i++){let a=i*Math.PI/5+s*1.5;slash(490+Math.cos(a)*75,420+Math.sin(a)*65,a,35,'#9ce8ff',3);slash(790+Math.cos(a)*75,420+Math.sin(a)*65,a,35,'#ff8391',3)}}
+ // impact flash
+ if(s>3.9&&s<4.35){ctx.fillStyle='rgba(230,240,255,'+(1-(s-3.9)/.45)*.65+')';ctx.fillRect(0,0,W,H)}
+ // scene title cards
+ let caption=s<1.1?'THE SHINOBI FACE-OFF':s<2.5?'NARUTO — SHUNSHIN!':s<4.3?'CLASH!':s<6.2?'CHAKRA VS SHARINGAN':'TWO LEGENDS. ONE BATTLE.';
+ ctx.textAlign='center';ctx.font='800 28px system-ui';ctx.fillStyle='#f1f3ff';ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillText(caption,640,665);ctx.shadowBlur=0;
+ // small timeline tick indicator
+ ctx.fillStyle='#ffffff20';ctx.fillRect(40,695,1200,5);ctx.fillStyle='#f2a43b';ctx.fillRect(40,695,1200*(s/10),5);
+}
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t=(t+dt)%10;scrub.value=t}draw(t);timeLabel.textContent=t.toFixed(2)+' / 10.00';requestAnimationFrame(frame)}
+playBtn.addEventListener('click',()=>{playing=!playing;playBtn.textContent=playing?'❚❚ Pause':'▶ Play';last=performance.now()});
+restartBtn.addEventListener('click',()=>{t=0;scrub.value=0;playing=true;playBtn.textContent='❚❚ Pause';last=performance.now()});
+scrub.addEventListener('input',()=>{t=Number(scrub.value);draw(t);timeLabel.textContent=t.toFixed(2)+' / 10.00'});
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
