@@ -14,3 +14,11 @@ A browser-based, 10-second 2D anime-inspired duel scene.
 
 ## Notes
 This is a fan-made animation concept, not an official Naruto production. The character visuals are stylized original drawings; official anime artwork has not been bundled.
+
+
+## Publish a live browser version
+A GitHub Actions workflow is included at `.github/workflows/deploy.yml`.
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, choose **GitHub Actions** as the source.
+3. Open the **Actions** tab and wait for **Deploy animation to GitHub Pages** to finish.
+4. Your site will be published at: https://leelamsinghfreefire1026-debug.github.io/Naruto-fight-/
