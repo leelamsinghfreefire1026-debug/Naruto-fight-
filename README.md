@@ -22,3 +22,7 @@ A GitHub Actions workflow is included at `.github/workflows/deploy.yml`.
 2. Under **Build and deployment**, choose **GitHub Actions** as the source.
 3. Open the **Actions** tab and wait for **Deploy animation to GitHub Pages** to finish.
 4. Your site will be published at: https://leelamsinghfreefire1026-debug.github.io/Naruto-fight-/
+
+
+## Rendering diagnostics
+The animation now reports a visible on-screen message if the browser encounters a rendering error, rather than silently showing a blank canvas.
