@@ -104,7 +104,7 @@ function drawItachi(x,y,scale,pose,energy){
 }
 function slash(x,y,a,len,color,w=5){ctx.save();ctx.translate(x,y);ctx.rotate(a);glow(0,0,len,color+'55');line(-len/2,0,len/2,0,color,w);ctx.restore()}
 function draw(sec){
- let s=sec%10;ctx.clearRect(0,0,W,H);background(s);
+ let s=sec%10;sceneTime=s;ctx.clearRect(0,0,W,H);background(s);drawAtmosphere(s);
  // timeline beats
  let approach=ease(s/1.5), clash= s>2&&s<4.3?Math.sin((s-2)/2.3*Math.PI):0;
  let dash=s>1.1&&s<2.3?ease((s-1.1)/1.2):0;
