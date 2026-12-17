@@ -21,9 +21,18 @@ canvas{width:100%;height:100%;display:block}
 <p class="hint">The scene loops every 10 seconds. Use the timeline to scrub through the action. This version draws its own 2D character-inspired artwork with canvas, so it needs no external image files. Open index.html in a modern browser.</p>
 </main>
 <script>
+window.addEventListener('error',e=>{
+ const stage=document.querySelector('.stage');
+ if(stage){
+  let box=document.getElementById('render-error');
+  if(!box){box=document.createElement('div');box.id='render-error';box.style.cssText='position:absolute;inset:0;z-index:10;display:grid;place-content:center;padding:24px;text-align:center;background:#10172a;color:#fff;font:600 16px system-ui';stage.appendChild(box)}
+  box.textContent='Animation error: '+(e.message||'Unknown JavaScript error')+'. Please reload this page.';
+ }
+});
 (()=>{
+
 const c=document.getElementById('scene'),ctx=c.getContext('2d'),playBtn=document.getElementById('play'),restartBtn=document.getElementById('restart'),scrub=document.getElementById('scrub'),timeLabel=document.getElementById('time');
-let playing=true, t=0, last=performance.now();
+if(!ctx){throw new Error('Canvas is not supported by this browser. Try Chrome.')}\nlet playing=true, t=0, last=performance.now();
 const W=1280,H=720;
 let sceneTime=0;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
