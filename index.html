@@ -24,7 +24,7 @@ canvas{width:100%;height:100%;display:block}
 (()=>{
 const c=document.getElementById('scene'),ctx=c.getContext('2d'),playBtn=document.getElementById('play'),restartBtn=document.getElementById('restart'),scrub=document.getElementById('scrub'),timeLabel=document.getElementById('time');
 let playing=true, t=0, last=performance.now();
-const W=1280,H=720;
+const W=1280,H=720;\nlet sceneTime=0;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
 function glow(x,y,r,color){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
@@ -40,6 +40,20 @@ function background(s){
  for(let i=0;i<70;i++){let x=(i*197)%W,y=535+(i*53)%180;ctx.globalAlpha=.12;ctx.fillStyle='#d9e1f2';ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
  // atmospheric streaks
  for(let i=0;i<12;i++){let x=(i*173+s*22)%W;line(x,250+(i%4)*58,x+80,230+(i%4)*58,'#9eb8e91a',2)}
+}
+function drawAtmosphere(s){
+ // Slow drifting embers and cool chakra motes add depth without external assets.
+ for(let i=0;i<34;i++){
+  const x=(i*173+s*(18+(i%5)*5))%W;
+  const y=180+((i*97+s*(12+(i%4)*4))%390);
+  const r=1.5+(i%3)*.8;
+  const warm=i%2===0;
+  ctx.globalAlpha=.22+.18*Math.sin(s*2+i);
+  glow(x,y,r*7,warm?'#ffad5b55':'#82caff55');
+  ctx.fillStyle=warm?'#ffc27a':'#b6e6ff';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
 }
 function drawNaruto(x,y,scale,pose,energy){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -62,7 +76,7 @@ function drawNaruto(x,y,scale,pose,energy){
  // face details
  line(-22,-242,-9,-239,'#333344',3);line(10,-239,23,-242,'#333344',3);line(-7,-220,8,-220,'#9a5548',2);
  // chakra orb
- if(energy>0){glow(74,-136,70,'#55aaff88');glow(74,-136,34,'#b9edffcc');ctx.fillStyle='#b7f1ff';ctx.beginPath();ctx.arc(74,-136,22+Math.sin(s*18)*3,0,7);ctx.fill();for(let i=0;i<8;i++){let a=i*Math.PI/4+s*3;line(74+Math.cos(a)*29,-136+Math.sin(a)*29,74+Math.cos(a)*45,-136+Math.sin(a)*45,'#77caff',3)}}
+ if(energy>0){glow(74,-136,70,'#55aaff88');glow(74,-136,34,'#b9edffcc');ctx.fillStyle='#b7f1ff';ctx.beginPath();ctx.arc(74,-136,22+Math.sin(sceneTime*18)*3,0,7);ctx.fill();for(let i=0;i<8;i++){let a=i*Math.PI/4+sceneTime*3;line(74+Math.cos(a)*29,-136+Math.sin(a)*29,74+Math.cos(a)*45,-136+Math.sin(a)*45,'#77caff',3)}}
  ctx.restore();
 }
 function drawItachi(x,y,scale,pose,energy){
@@ -85,7 +99,7 @@ function drawItachi(x,y,scale,pose,energy){
  line(-23,-244,-8,-241,'#7b2835',3);line(9,-241,24,-244,'#7b2835',3);
  if(energy>0){glow(0,-245,45,'#e3263b55');ctx.fillStyle='#c92b43';ctx.beginPath();ctx.arc(-15,-243,5,0,7);ctx.arc(15,-243,5,0,7);ctx.fill()}
  // crows
- if(pose>0){for(let i=0;i<5;i++){let bx=-85+i*40+Math.sin(s*5+i)*10,by=-205+Math.cos(s*4+i)*22;line(bx-9,by,bx,by-8,'#090d18',4);line(bx,by-8,bx+10,by,'#090d18',4)}}
+ if(pose>0){for(let i=0;i<5;i++){let bx=-85+i*40+Math.sin(sceneTime*5+i)*10,by=-205+Math.cos(sceneTime*4+i)*22;line(bx-9,by,bx,by-8,'#090d18',4);line(bx,by-8,bx+10,by,'#090d18',4)}}
  ctx.restore();
 }
 function slash(x,y,a,len,color,w=5){ctx.save();ctx.translate(x,y);ctx.rotate(a);glow(0,0,len,color+'55');line(-len/2,0,len/2,0,color,w);ctx.restore()}
@@ -99,8 +113,8 @@ function draw(sec){
  if(s>=6.2){narX=360+ease((s-6.2)/1.5)*50;itaX=920-ease((s-6.2)/1.5)*50}
  // aura under characters
  if(s>6.2){glow(narX,500,190,'#269bff22');glow(itaX,500,190,'#d6274322')}
- drawNaruto(narX,565,1.05,0,s>6.2?1:0);
- drawItachi(itaX,565,1.05,s>2?1:0,s>6.2?1:0);
+ drawNaruto(narX,565+Math.sin(s*7)*3,1.05,0,s>6.2?1:0);
+ drawItachi(itaX,565+Math.sin(s*7+1)*3,1.05,s>2?1:0,s>6.2?1:0);
  // action beats
  if(s>1.1&&s<2.5){for(let i=0;i<8;i++)slash(330+i*38,470-i*17,-.35,40,'#ffb35c',3)}
  if(s>=2&&s<4.3){
